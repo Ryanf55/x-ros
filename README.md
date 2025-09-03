@@ -33,12 +33,12 @@ Check there is an "F"
 
 Now build the dockerfile for arm64 using a [multiplatform build command](https://docs.docker.com/build/building/multi-platform/#build-multi-platform-images).
 ```bash
-docker buildx build . --platform linux/arm64 --target base-packages -t micro_ros_agent
+docker buildx build . --platform linux/arm64 --target base-packages -t mavsdk
 ```
 
 Create the sysroot from the docker images filesystem.
 ```bash
-docker create --platform linux/arm64 --name dummy micro_ros_agent
+docker create --platform linux/arm64 --name dummy mavsdk
 docker cp dummy:/ sysroot
 docker rm -f dummy
 ```
@@ -46,11 +46,9 @@ docker rm -f dummy
 Now, configure the sysroot and use it to build.
 ```
 export CMAKE_SYSROOT="$(pwd)/sysroot"
-cmake -B build -S micro-ROS-Agent/micro_ros_agent/ -DCMAKE_TOOLCHAIN_FILE=$(pwd)/toolchain-arm64.cmake
+cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=$(pwd)/toolchain-arm64.cmake
 cmake --build build/ --parallel $(nproc)
 ```
-
-TODO: Try using colcon with cmake-args and toolchain.
 
 
 ## Alternatives
